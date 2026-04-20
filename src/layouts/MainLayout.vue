@@ -1,102 +1,66 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
-      <q-toolbar>
-        <q-btn
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
-        />
-
-        <q-toolbar-title>
-          Quasar App
-        </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
-      </q-toolbar>
-    </q-header>
-
-    <q-drawer
-      v-model="leftDrawerOpen"
-      show-if-above
-      bordered
-    >
-      <q-list>
-        <q-item-label
-          header
-        >
-          Essential Links
-        </q-item-label>
-
-        <EssentialLink
-          v-for="link in linksList"
-          :key="link.title"
-          v-bind="link"
-        />
-      </q-list>
-    </q-drawer>
-
+    <!-- CONTENIDO -->
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <!-- BOTTOM MENU -->
+    <q-footer class="bg-white footer shadow-top">
+      <q-tabs
+        v-model="tab"
+        align="justify"
+        indicator-color="primary"
+        active-color="primary"
+        class="text-grey-7"
+      >
+        <q-tab name="home" icon="home" label="Inicio" @click="goTo('/home')" />
+
+        <!--q-tab name="history" icon="history" label="Historial" @click="goTo('/app/history')" / -->
+
+        <q-tab
+          name="solicitudes"
+          icon="notifications"
+          label="Solicitudes"
+          @click="goTo('/solicitudes')"
+        />
+
+        <q-tab name="profile" icon="person" label="Perfil" @click="goTo('/profile')" />
+      </q-tabs>
+    </q-footer>
   </q-layout>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
+import { ref, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 
-const linksList: EssentialLinkProps[] = [
-  {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev'
-  },
-  {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework'
-  },
-  {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev'
-  },
-  {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev'
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev'
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev'
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev'
-  }
-];
+const router = useRouter();
+const route = useRoute();
 
-const leftDrawerOpen = ref(false);
+const tab = ref('home');
 
-function toggleLeftDrawer () {
-  leftDrawerOpen.value = !leftDrawerOpen.value;
-}
+// sincroniza tab con ruta actual
+watch(
+  () => route.path,
+  (newPath) => {
+    if (newPath.includes('home')) tab.value = 'home';
+    else if (newPath.includes('history')) tab.value = 'history';
+    else if (newPath.includes('solicitudes')) tab.value = 'solicitudes';
+    else if (newPath.includes('profile')) tab.value = 'profile';
+  },
+  { immediate: true },
+);
+
+const goTo = async (path: string) => {
+  await router.replace(path);
+  console.log('Navegando a:', path);
+};
 </script>
+
+<style scoped>
+.footer {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+</style>
