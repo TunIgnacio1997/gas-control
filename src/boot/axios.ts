@@ -2,7 +2,7 @@ import { boot } from 'quasar/wrappers';
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://192.168.1.74/Cotizador-API/public/api',
+  baseURL: 'https://cotizador.alogistics.mx/Cotizador-API/public/api',
   timeout: 10000,
 });
 
